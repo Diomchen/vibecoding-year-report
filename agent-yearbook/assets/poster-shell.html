@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{MAIN_TITLE}} | 新东方主义数字诗学美学基点海报</title>
+  @@P5_SCRIPT@@
+  <style>
+    :root {
+      --stage: #141413;
+      --paper: #eceae4;
+      --ink: #1e1e1c;
+      --accent: #c9342c;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 20%, #252421 0%, var(--stage) 76%);
+      color: #e6e3dc;
+      font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 14px 32px;
+      gap: 16px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+    }
+
+    .toolbar button {
+      background: rgba(236, 234, 228, 0.08);
+      color: #eceae4;
+      border: 1px solid rgba(236, 234, 228, 0.22);
+      padding: 7px 15px;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .toolbar button:hover {
+      background: rgba(236, 234, 228, 0.18);
+      border-color: rgba(236, 234, 228, 0.45);
+    }
+
+    .toolbar button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .poster-stage {
+      position: relative;
+      width: min(92vw, 600px);
+      aspect-ratio: 3 / 4;
+      background: var(--paper);
+      box-shadow: 0 30px 85px rgba(0, 0, 0, 0.6), 0 2px 10px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .typo-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      color: var(--ink);
+      padding: 4.5% 4.5%;
+    }
+
+    .main-title {
+      font-size: clamp(24px, 5.4vw, 39px);
+      font-weight: 300;
+      letter-spacing: 0.09em;
+      line-height: 1.12;
+      font-family: "Songti SC", "Noto Serif SC", "STSong", "SimSun", serif;
+    }
+
+    .main-subtitle {
+      margin-top: 8px;
+      font-size: clamp(7.8px, 1.35vw, 9.8px);
+      letter-spacing: 0.12em;
+      line-height: 1.42;
+      opacity: 0.72;
+      font-family: Georgia, "Times New Roman", serif;
+      max-width: 60%;
+    }
+
+    .left-col {
+      position: absolute;
+      left: 4.5%;
+      top: 23.5%;
+      width: 24%;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .meta-block {
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", sans-serif;
+    }
+
+    .meta-en {
+      font-size: clamp(7px, 1.2vw, 8.6px);
+      line-height: 1.35;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .meta-rule {
+      width: 18px;
+      height: 1.5px;
+      background: var(--accent);
+      margin: 5px 0;
+    }
+
+    .meta-zh {
+      font-size: clamp(7.5px, 1.3vw, 9.5px);
+      line-height: 1.48;
+      letter-spacing: 0.08em;
+      opacity: 0.82;
+    }
+
+    .right-top-note {
+      position: absolute;
+      right: 4.5%;
+      top: 4.5%;
+      width: 32%;
+      text-align: right;
+      font-size: clamp(7px, 1.2vw, 8.5px);
+      line-height: 1.5;
+      opacity: 0.75;
+    }
+
+    .right-mid-note {
+      position: absolute;
+      right: 4.5%;
+      top: 28%;
+      width: 24%;
+      text-align: right;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      font-size: clamp(6.5px, 1.1vw, 8px);
+      line-height: 1.42;
+      opacity: 0.72;
+    }
+
+    .left-essay {
+      position: absolute;
+      left: 4.5%;
+      bottom: 4.5%;
+      width: 29%;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", sans-serif;
+      font-size: clamp(6.5px, 1.1vw, 8px);
+      line-height: 1.4;
+      opacity: 0.82;
+    }
+
+    .left-essay .zh-note { margin-top: 6px; line-height: 1.5; }
+
+    .bottom-right-seal {
+      position: absolute;
+      right: 4.5%;
+      bottom: 4.2%;
+      text-align: right;
+    }
+
+    .br-title {
+      font-size: clamp(18px, 3.8vw, 27px);
+      font-weight: 700;
+      line-height: 1.18;
+      letter-spacing: 0.1em;
+    }
+
+    .br-sub {
+      margin-top: 5px;
+      font-size: clamp(10px, 1.7vw, 12.5px);
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+    }
+
+    .br-en {
+      margin-top: 4px;
+      font-size: clamp(6.5px, 1.05vw, 7.8px);
+      letter-spacing: 0.06em;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      opacity: 0.72;
+    }
+
+    #canvas-holder {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      cursor: crosshair;
+    }
+
+    #canvas-holder canvas {
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
+    }
+
+    .hint {
+      font-size: 12px;
+      opacity: 0.62;
+      letter-spacing: 0.08em;
+      text-align: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button id="btn-toggle">暂停 / 继续</button>
+    <button id="btn-action">{{POETIC_ACTION_LABEL}}</button>
+    <button id="btn-reset">重塑意境</button>
+    <button id="btn-save" class="primary">保存当前帧 PNG</button>
+  </div>
+
+  <div class="poster-stage" id="poster-stage">
+    <div class="typo-layer">
+      <div class="main-title">{{MAIN_TITLE}}</div>
+      <div class="main-subtitle">{{ENGLISH_SUBTITLE}}</div>
+      <div class="right-top-note">{{ATTRIBUTION_NOTE}}</div>
+
+      <div class="left-col">
+        <div class="meta-block">
+          <div class="meta-en">{{META_1_EN}}</div>
+          <div class="meta-rule"></div>
+          <div class="meta-zh">{{META_1_ZH}}</div>
+        </div>
+        <div class="meta-block">
+          <div class="meta-en">{{META_2_EN}}</div>
+          <div class="meta-rule"></div>
+          <div class="meta-zh">{{META_2_ZH}}</div>
+        </div>
+      </div>
+
+      <div class="right-mid-note">{{RIGHT_POETIC_NOTE}}</div>
+
+      <div class="left-essay">
+        {{LEFT_ESSAY_EN}}
+        <div class="zh-note">{{LEFT_ESSAY_ZH}}</div>
+      </div>
+
+      <div class="bottom-right-seal">
+        <div class="br-title">○ {{CLOSING_VERSE}}</div>
+        <div class="br-sub">{{SEAL_SUBTITLE}} ○</div>
+        <div class="br-en">{{BOTTOM_RIGHT_EN}}</div>
+      </div>
+    </div>
+
+    <div id="canvas-holder"></div>
+  </div>
+
+  <div class="hint">{{INTERACTION_HINT}}</div>
+
+  <script>
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let isPaused = false;
+    let sketchInstance = null;
+
+    const sketch = (p) => {
+      const W = 600, H = 800;
+
+      function initScene() {
+        // Initialize poetic static field & dynamic protagonist matching the chosen perspective archetype
+      }
+
+      p.setup = () => {
+        const cnv = p.createCanvas(W, H);
+        cnv.parent('canvas-holder');
+        p.pixelDensity(2);
+        initScene();
+        if (reducedMotion) p.noLoop();
+      };
+
+      p.draw = () => {
+        if (isPaused) return;
+        p.clear(); // Transparent canvas so Swiss-Eastern editorial typography breathes beneath
+        const t = reducedMotion ? 1.8 : p.millis() * 0.001;
+        // Render generative layers here
+      };
+
+      p.mousePressed = () => {
+        if (p.mouseX < 0 || p.mouseX > W || p.mouseY < 0 || p.mouseY > H) return;
+        // Poetic click feedback
+        if (reducedMotion) p.redraw();
+      };
+
+      p.triggerAction = () => {
+        // Poetic toolbar action
+        if (reducedMotion) p.redraw();
+      };
+      p.resetScene = () => {
+        p.noiseSeed(Math.floor(Math.random() * 100000));
+        initScene();
+        if (reducedMotion) p.redraw();
+      };
+    };
+
+    function saveCompositePng() {
+      const src = document.querySelector('#canvas-holder canvas');
+      if (!src) return;
+      const out = document.createElement('canvas');
+      out.width = src.width;
+      out.height = src.height;
+      const ctx = out.getContext('2d');
+      const paper = getComputedStyle(document.documentElement).getPropertyValue('--paper').trim() || '#eceae4';
+      ctx.fillStyle = paper;
+      ctx.fillRect(0, 0, out.width, out.height);
+      ctx.drawImage(src, 0, 0);
+      out.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'aesthetic-seed-poster.png';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+      }, 'image/png');
+    }
+
+    sketchInstance = new p5(sketch);
+    document.getElementById('btn-toggle').addEventListener('click', () => { isPaused = !isPaused; });
+    document.getElementById('btn-action').addEventListener('click', () => { sketchInstance.triggerAction(); });
+    document.getElementById('btn-reset').addEventListener('click', () => { sketchInstance.resetScene(); });
+    document.getElementById('btn-save').addEventListener('click', saveCompositePng);
+  </script>
+
+  <script id="yearbook-seed" type="application/json">
+  {
+    "schema": "agent-yearbook-seed/v1",
+    "story": {
+      "background": "{{STORY_BACKGROUND}}",
+      "emotion": "{{STORY_EMOTION}}",
+      "thesis": "{{STORY_THESIS}}",
+      "subject": {
+        "name": "{{PRIMARY_SUBJECT}}",
+        "symbolism": "{{SUBJECT_SYMBOLISM}}",
+        "motion": "{{SUBJECT_MOTION}}"
+      }
+    },
+    "visual": {
+      "perspectiveArchetype": "{{PERSPECTIVE_ARCHETYPE}}",
+      "algorithmFamily": "{{ALGORITHM_FAMILY}}",
+      "viewpoint": "{{VIEWPOINT_AND_COMPOSITION}}",
+      "negativeSpace": "{{NEGATIVE_SPACE_PLAN}}",
+      "geometry": "{{STATIC_AND_DYNAMIC_GEOMETRY}}",
+      "palette": "{{EASTERN_TRI_COLOR_PALETTE}}",
+      "motion": "{{NOISE_MOTION_AND_SPATIAL_GRID_FEEDBACK}}",
+      "concreteSubjects": ["{{PRIMARY_SUBJECT}}"],
+      "cursorSubject": "{{PRIMARY_SUBJECT}}",
+      "interaction": {
+        "cursor": "{{PRIMARY_SUBJECT}}",
+        "feedback": "{{POINTER_AND_CLICK_FEEDBACK}}"
+      }
+    }
+  }
+  </script>
+</body>
+</html>

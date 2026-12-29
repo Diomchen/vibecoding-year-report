@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+output/
+.ruff_cache/
+
+# Local inputs and editorial notes used by the examples in README.md
+/messages.jsonl
+/brief.json
+/notes.json
+/edit.json
+/story.json
+/.env
+/.env.local

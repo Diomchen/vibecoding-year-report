@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="Agent Yearbook v@@VERSION@@">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src data:; img-src data: blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="@@THEME_COLOR@@">
+<title>年度回声 · 我和 AI 的这一年</title>
+<style>@@report.css@@
+@@THEME_CSS@@</style>
+</head>
+<body class="opening" data-view="cover">
+<canvas id="pool" aria-hidden="true"></canvas>
+<canvas id="glow" aria-hidden="true"></canvas>
+<div class="paper" aria-hidden="true"></div>
+<div hidden id="plates"><img alt="" id="plate-pulp" src="@@press/pulp.webp@@"></div>
+<header>
+  <button id="index" class="brand" aria-label="打开章节目录" aria-haspopup="dialog">
+    <svg class="logo" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="21" cy="23" r="17"/><path d="M15 35a13.4 13.4 0 0 1 7-25"/><circle cx="35" cy="13" r="4.8" stroke="none" fill="currentColor"/></svg>
+    <span>年度回声</span><span class="brand-sub">AGENT YEARBOOK</span>
+  </button>
+  <nav aria-label="报告工具">
+    <button id="sound" class="circle" aria-label="打开音乐" aria-pressed="false" title="打开音乐"><span class="equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>
+    <button id="share" class="circle" aria-haspopup="dialog" aria-label="生成分享海报" title="生成分享海报"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M5 11H3.5v9H20.5v-9H19"/></svg></button>
+    <button id="menu" class="circle" aria-haspopup="dialog" aria-label="章节与统计说明" title="章节与统计说明"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h11"/></svg></button>
+  </nav>
+</header>
+<button id="poem" data-open="poem" aria-haspopup="dialog"></button>
+<main id="report" aria-label="年度回顾"></main>
+
+<footer><button id="next" aria-label="继续向下阅读"><span>下一页</span><svg viewBox="0 0 24 16" aria-hidden="true"><path d="M3 3L12 11L21 3"/></svg></button></footer>
+<dialog id="modal" aria-labelledby="modalHeading"><div class="modal-head"><h2 id="modalHeading"></h2><button class="circle" id="close" aria-label="关闭"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div><div id="content"></div></dialog>
+<div id="notice" role="status" aria-live="polite"></div>
+<noscript>这封来信需要在启用 JavaScript 的浏览器中打开。所有内容都在这个文件里。</noscript>
+<!--
+@@credits.txt@@
+-->
+<script id="data" type="application/json">@@DATA@@</script>
+@@P5_SCRIPT@@
+<script>
+'use strict';
+
+@@score.js@@
+@@VISUAL_JS@@
+@@report.js@@
+@@postcard.js@@
+</script>
+</body>
+</html>
