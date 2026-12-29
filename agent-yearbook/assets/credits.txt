@@ -6,7 +6,12 @@ No video frames, code, recorded music or other media from that work are embedded
 
 Font subsets distributed under the SIL Open Font License 1.1:
 notoserifsc: Copyright 2012 Google Inc. All Rights Reserved.
+Noto Serif SC: (c) 2017-2024 Adobe (http://www.adobe.com/).
 bodonimoda: Copyright 2020 The Bodoni Moda Project Authors (https://github.com/indestructible-type/Bodoni)
+Voyage edition only:
+Yearbook Matrix: pixel lettering derived from Noto Serif SC, with original digits.
+Zhi Mang Xing: Copyright 2018 The ZhiMangXing Project Authors (https://github.com/googlefonts/zhimangxing)
+Caveat: Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat)
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
 http://scripts.sil.org/OFL

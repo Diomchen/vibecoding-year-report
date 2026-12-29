@@ -490,6 +490,18 @@ class FolioTest(unittest.TestCase):
             with self.subTest(note=note), self.assertRaises(ValueError):
                 folio.compose(b, {**d, "letter": note})
 
+    def test_letter_normalizes_fullwidth_pause_without_losing_the_evidence_checks(self):
+        b, choices, draft = self.plan("director")
+        first = "先把草稿给你，再听你改。"
+        raw = "提到「文档」，我翻开本子；提到「食谱」，我摆上筷子。"
+        draft["letter"] = [first, raw]
+        result = folio.check_edit(b, draft, choices)
+        self.assertEqual(result["letter"][1], raw.replace("；", "。"))
+        self.assertEqual(draft["letter"][1], raw)
+        for tail in ("你写过「从未提到」。", "总共 77 条消息。", "十二月五日。"):
+            with self.subTest(tail=tail), self.assertRaises(ValueError):
+                folio.check_edit(b, {**draft, "letter": [first, raw.split("；")[0] + "；" + tail]}, choices)
+
     def test_each_voice_pair_has_independent_repeated_evidence(self):
         for a, z, *_ in voice.PAIRS:
             with self.subTest(pair=(a, z)):

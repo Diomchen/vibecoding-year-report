@@ -958,7 +958,9 @@ def check_edit(b, edit, choices):
     def copy(value, field, limit, least=1):
         if not isinstance(value, str) or not least <= len(value.strip()) <= limit:
             raise ValueError(f"{field} 需 {least}–{limit} 字")
-        s = value.strip()
+        # Split full-width editorial pauses into short sentences. The original
+        # draft stays untouched and both clauses go through all evidence checks.
+        s = value.strip().replace("；", "。")
 
         def as_date(m):
             month, d = map(int, m.groups())
@@ -1233,10 +1235,21 @@ def compose(b, edit):
     return data, "\n".join(markup(s, i, data) for i, s in enumerate(scenes))
 
 
-def publish(b, edit, bind):
+def publish(b, edit, bind, edition="multiverse"):
+    if edition not in {"classic", "multiverse"}:
+        raise ValueError("edition 请选择 multiverse 或 classic")
     data, html = compose(b, edit)
 
     def asset(name):
         return (ASSETS / name).read_text(encoding="utf-8")
 
-    return bind(data, html, asset("folio.css"), asset("printmaking.js") + "\n" + asset("folio.js"))
+    layers = ["printmaking.js"]
+    css = asset("folio.css")
+    if edition == "multiverse":
+        import voyage
+
+        voyage.bind(data["script"])
+        css += "\n" + asset("voyage.css")
+        layers.extend(("media.js", "voyage.js"))
+    layers.append("folio.js")
+    return bind(data, html, css, "\n".join(map(asset, layers)))

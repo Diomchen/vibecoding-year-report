@@ -1,4 +1,4 @@
 interface:
   display_name: "年度回声"
-  short_description: "从真实对话习惯里写个人侧写和小故事，生成离线交互年报与年度字海报"
+  short_description: "用一首诗串起会变换画风的中文交互年报，写出个人习惯和年度字"
   default_prompt: "请用 $agent-yearbook 根据我今年的本机 AI 协作记录，做一份有具体细节、带点幽默的中文交互年报。写写我的脾气，留一句值得回味的话，并生成年度字海报。"

@@ -41,7 +41,7 @@ PROFILES = {
 }
 
 
-def fixture(folder, profile):
+def fixture(folder, profile, *, poem=None, edition="multiverse"):
     folder.mkdir(exist_ok=True, parents=True, mode=0o700)
     source = folder / "fixture.jsonl"
     write(source, profile)
@@ -51,10 +51,10 @@ def fixture(folder, profile):
         )
     )
     pool = folio.observations(b)
-    edition = folio.default_edit(b, pool, poem=PROFILES[profile])
+    draft = folio.default_edit(b, pool, poem=poem or PROFILES[profile])
     html = folder / (profile + ".html")
-    y.save(html, folio.publish(b, edition, y.bind_theatre))
-    y.save(folder / "edit.json", json.dumps(edition, ensure_ascii=False, indent=2))
+    y.save(html, folio.publish(b, draft, y.bind_theatre, edition=edition))
+    y.save(folder / "edit.json", json.dumps(draft, ensure_ascii=False, indent=2))
     return html
 
 

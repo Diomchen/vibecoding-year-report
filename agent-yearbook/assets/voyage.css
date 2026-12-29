@@ -1,0 +1,159 @@
+/* Edition-only typography. Measurements, responsive breakpoints, touch
+   targets and the text itself are supplied by the original v6 typesetter. */
+@font-face { font-family: Brush; src: url(@@press/brush.woff2@@) format('woff2'); }
+@font-face { font-family: Paint; src: url(@@press/paint.woff2@@) format('woff2'); }
+@font-face { font-family: Matrix; src: url(@@press/matrix.woff2@@) format('woff2'); }
+body[data-medium],body[data-medium] .paper,body[data-medium] .chrome button,
+body[data-medium] #next,body[data-medium] #progress button::after,
+body[data-medium] .passage .explore { transition: none; }
+.leaf[hidden].measuring { display: block !important; visibility: hidden; }
+body[data-medium]:not([data-medium="mineral"],[data-medium="line"]) {
+  --wash: var(--v-sheet); --shade: var(--v-text); --mark: var(--v-spot);
+  --main: var(--v-display); --dim: var(--v-muted);
+  color: var(--shade); background: var(--wash);
+}
+body[data-medium] #share-modal { --main: var(--ink); --mark: var(--accent); --shade: var(--ink); }
+body[data-medium] .passage :is(.fact,.focus span) { color: var(--shade); }
+body[data-medium] .passage .focus strong { color: var(--main); }
+body[data-medium] .passage .thought { color: var(--main); }
+body[data-medium] .passage .focus span { -webkit-text-stroke: 0; }
+body[data-medium] .passage h2 { color: var(--shade); }
+body[data-medium] .passage .explore { color: var(--shade); }
+body[data-medium] .passage .explore:hover { color: var(--mark); }
+body[data-medium] :is(.chrome,.chrome-foot) { color: var(--shade); }
+body[data-medium] .passage .focus strong { white-space: nowrap; }
+body[data-medium="geometry"] .paper { opacity: .012; }
+body[data-medium="ascii"] .paper { opacity: .045; mix-blend-mode: screen;
+  background: repeating-linear-gradient(transparent 0 3px,#aadac6 3px 4px); }
+body[data-medium="paper"] .paper { opacity: .18; }
+body[data-medium="comic"] .paper { opacity: .035; }
+body[data-medium="oil"] .paper { opacity: .2; mix-blend-mode: multiply;
+  background: repeating-linear-gradient(5deg,#d5c6ad 0 1px,transparent 1px 3px),
+              repeating-linear-gradient(95deg,#d8c9b0 0 1px,transparent 1px 3px); }
+body[data-medium="wash"] .paper { opacity: .12; mix-blend-mode: multiply; }
+body[data-medium="wood"] .paper { opacity: .21; mix-blend-mode: multiply; }
+body[data-medium="ink"] .paper { opacity: .08; }
+
+/* Light through cut-outs, visible thickness along the folded edge. */
+.leaf[data-medium="paper"] .passage :is(.section-mark,.readout,.explore,.essay),
+body[data-medium="paper"] :is(.brand,.share-cue,#next) { font-family: var(--serif); -webkit-text-stroke:.021em; }
+.leaf[data-medium="paper"] .passage h2 { letter-spacing:.105em; -webkit-text-stroke:.035em; }
+.leaf[data-medium="paper"] .focus strong {
+  font-family: Cut,var(--serif); -webkit-text-stroke:.018em;
+  filter: drop-shadow(.012em .02em 0 #7b1916) drop-shadow(.026em .025em .025em #78181399);
+  clip-path:polygon(0 0,100% 0,100% 35%,0 60%,0 61.8%,100% 36.8%,100% 100%,0 100%);
+}
+.leaf[data-medium="paper"] .section-mark i { width: .7em; height:.7em; rotate:45deg; }
+.leaf[data-medium="paper"] .passage .explore { border-bottom-style:double; border-width:3px; }
+.leaf[data-medium="paper"] .passage .readout { border-left-color:var(--mark); }
+
+/* Strict diagonals, wide grotesk numerals, square print marks. */
+.leaf[data-medium="geometry"] .passage :is(h2,.focus,.focus span,.essay,.thought),
+body[data-medium="geometry"] :is(.brand,.share-cue,#next),
+.leaf[data-medium="geometry"] :is(.section-mark,.explore) {
+  font-family: 'Helvetica Neue',Arial,var(--sans); letter-spacing:.002em; -webkit-text-stroke:0;
+}
+.leaf[data-medium="geometry"] .passage h2 { font-weight:700; }
+.leaf[data-medium="geometry"] .focus strong {
+  font-family:'Helvetica Neue',Arial,var(--sans); font-weight:900;
+  font-variant-numeric:tabular-nums; letter-spacing:-.026em; -webkit-text-stroke:.012em;
+}
+.leaf[data-medium="geometry"] .passage .focus span { font-weight:600; }
+.leaf[data-medium="geometry"] .focus.digits:is([data-size="4"],[data-size="5"],[data-size="6"]) strong {
+  letter-spacing:.016em; -webkit-text-stroke:0; font-weight:750;
+}
+.leaf[data-medium="geometry"] .passage .section-mark { font-weight:700; }
+.leaf[data-medium="geometry"] .section-mark i { width:.88em;height:.88em; }
+.leaf[data-medium="geometry"] .explore { border-bottom-width: 3px; font-weight:600; }
+
+/* Glyphs stay selectable. Use a grid alphabet for display sizes, and
+   a real text face for small annotations on narrow screens. */
+.leaf[data-medium="ascii"] .passage :is(h2,.focus,.focus span,.essay,.thought),
+body[data-medium="ascii"] :is(.brand,.share-cue,#next),
+.leaf[data-medium="ascii"] :is(.section-mark,.explore,.guide,.readout) {
+  font-family:var(--mono),var(--sans); letter-spacing:.035em; -webkit-text-stroke:0;
+}
+.leaf[data-medium="ascii"] .passage :is(h2,strong) {
+  font-family: Matrix,var(--mono),var(--sans); letter-spacing:.025em; -webkit-text-stroke:0;
+  text-shadow:0 0 .21em #64ffc829;
+}
+.leaf[data-medium="ascii"] .passage .section-mark i { display:none; }
+.leaf[data-medium="ascii"] .section-mark::before { content:'//'; }
+.leaf[data-medium="ascii"] .explore { border-bottom:1px dashed var(--mark); }
+.leaf[data-medium="ascii"] .explore i { display:none; }
+.leaf[data-medium="ascii"] .explore::before { content:'>'; color:var(--mark); }
+.leaf[data-medium="ascii"] .explore[aria-pressed="true"]::before { content:'<'; }
+.leaf[data-medium="ascii"] .explore::after { content:'_'; }
+body[data-medium="ascii"] .brand-sub { letter-spacing:.13em; }
+body[data-medium="ascii"] #next { color:var(--shade); text-shadow:none; }
+
+/* Painted studies. One broad time signature on warm, woven cloth. */
+.leaf[data-medium="oil"] .passage h2,.leaf[data-medium="oil"] .focus strong {
+  font-family:Paint,Brush,var(--serif); -webkit-text-stroke:0; letter-spacing:.015em;
+}
+.leaf[data-medium="oil"] .focus.digits strong {
+  letter-spacing:-.025em; transform:rotate(-2deg) scale(1.085);
+  transform-origin:46% 58%; margin-right:.043em; text-shadow: .008em .01em #98633228;
+}
+body[data-medium="oil"] :is(.brand,.share-cue,#next),
+.leaf[data-medium="oil"] :is(.essay,.readout,.explore,.section-mark) {
+  font-family:var(--serif); -webkit-text-stroke:.022em; letter-spacing:.05em;
+}
+.leaf[data-medium="oil"] .section-mark i { width:1.8em; height:3px; rotate:-6deg; border-radius:70%; }
+
+/* Two-colour comic lettering with an ink trap and a short misregistered shadow. */
+.leaf[data-medium="comic"] .passage :is(h2,.focus,.focus span,.essay,.thought),
+body[data-medium="comic"] :is(.brand,.share-cue,#next),
+.leaf[data-medium="comic"] :is(.section-mark,.explore) {
+  font-family:'Helvetica Neue',Arial,var(--sans); letter-spacing:.015em; -webkit-text-stroke:0;
+  font-weight:600;
+}
+.leaf[data-medium="comic"] .passage h2 { font-weight:800; transform:skew(-7deg); }
+.leaf[data-medium="comic"] .focus strong {
+  transform:rotate(-4deg) skew(-8deg); font-weight:900; letter-spacing:.004em;
+  -webkit-text-stroke:.058em #0e1020; paint-order:stroke fill;
+  text-shadow:.039em .055em 0 #eb4c2e,.069em .086em 0 #090d20;
+}
+.leaf[data-medium="comic"] .passage .essay { font-weight:450; }
+.leaf[data-medium="comic"] .passage .thought { font-weight:600; }
+.leaf[data-medium="comic"] .passage .section-mark i { height:.38em; width:1.55em; transform:skew(-24deg); }
+.leaf[data-medium="comic"] .passage .explore { border-bottom:3px solid var(--mark); }
+body[data-medium="comic"] #next { color:var(--shade); text-shadow:none; }
+
+/* Wash: lots of air, wet pigment pooling on the lower edge of the words. */
+body[data-medium="wash"] :is(.brand,.share-cue,#next),
+.leaf[data-medium="wash"] :is(.essay,.readout,.explore,.section-mark) {
+  font-family:var(--serif); letter-spacing:.045em; -webkit-text-stroke:.019em;
+}
+.leaf[data-medium="wash"] .passage h2 { letter-spacing:.14em; }
+.leaf[data-medium="wash"] .focus strong {
+  font-family: Paint,var(--serif); letter-spacing:.065em; -webkit-text-stroke:.007em;
+  background:linear-gradient(167deg,#74324b 14%,#b44460 61%,#b95639);
+  background-clip:text; -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.leaf[data-medium="wash"] .passage .section-mark i { width:1.36em; height:1px; }
+
+/* Moonlight: a single running hand on smoked paper. */
+body[data-medium="ink"] :is(.brand,.share-cue,#next),
+.leaf[data-medium="ink"] :is(.essay,.readout,.explore,.section-mark) {
+  font-family:var(--serif); letter-spacing:.056em; -webkit-text-stroke:.017em;
+}
+.leaf[data-medium="ink"] .passage .focus strong {
+  font-family: Brush,Paint,var(--serif); transform:rotate(-4deg) scale(1.09);
+  letter-spacing:.03em; -webkit-text-stroke:0;
+}
+.leaf[data-medium="ink"] .passage h2 { letter-spacing:.115em; }
+.leaf[data-medium="ink"] .section-mark i { height: .89em; width:.74em; background:#df492f; }
+body[data-medium="ink"] #next { color:var(--shade); text-shadow:none; }
+body[data-medium="wood"] :is(.brand,.share-cue,#next),
+.leaf[data-medium="wood"] :is(.essay,.readout,.explore,.section-mark) {
+  font-family:var(--serif); -webkit-text-stroke:.025em;
+}
+.leaf[data-medium="wood"] .passage :is(h2,.focus strong) { -webkit-text-stroke:.032em; }
+.leaf[data-medium="wood"] .focus strong {
+  background: repeating-linear-gradient(153deg,#263c32 0 4px,#4c5640 4px 5px);
+  background-clip:text; -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+@media (forced-colors: active) {
+  body[data-medium] .passage .focus strong { -webkit-text-fill-color:currentColor; clip-path:none; filter:none; }
+}

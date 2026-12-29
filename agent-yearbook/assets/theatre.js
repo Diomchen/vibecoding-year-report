@@ -58,6 +58,10 @@ const Theatre = (() => {
     document.body.dataset.scene = meta.id;
     const mood = (el && el.dataset.mood) || meta.mood || 'paper';
     document.body.dataset.mood = mood;
+    if(script.edition==='multiverse'){
+      Impressions.typeset(meta);
+      if(['cover','coda'].includes(meta.art))document.querySelector('meta[name="theme-color"]').content=script.theme.paper;
+    }
     // Allow each scene to shift paper tint & accent color harmoniously (multi-tone exhibition rooms)
     const bs = document.body.style;
     if (mood === 'night') {
@@ -192,7 +196,7 @@ const Theatre = (() => {
       else if (ret && ret.mode) cutHint = ret.mode;
     }
 
-    if (motion.matches) {
+    if (motion.matches || script.edition === 'multiverse') {
       prev.hidden = true;
     } else {
       // GPU-composited directional exit + choreographed multi-beat entrance synced with canvas camera cut
@@ -537,6 +541,8 @@ const Theatre = (() => {
     applyTheme(script.theme || {});
     scenes = $$('#stage > .scene');
     scenes.forEach((sec, i) => {
+      // Give even the hidden sheets their own type metrics for offstage layout.
+      if (script.edition === 'multiverse') sec.dataset.medium = script.scenes[i].medium;
       sec.tabIndex = -1;
       sec.hidden = i !== 0;
       sec.inert = i !== 0;
@@ -605,7 +611,7 @@ const Theatre = (() => {
     });
 
     // Wheel & Touch & Keyboard pagination
-    let wheelSum = 0, wheelAt = 0;
+    let wheelSum = 0, wheelAt = 0, wheelTurn = 0;
     window.addEventListener('wheel', (e) => {
       if ($('#share-modal')?.open || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
       const dir = Math.sign(e.deltaY);
@@ -614,11 +620,17 @@ const Theatre = (() => {
       const now = performance.now();
       const gap = now - wheelAt;
       wheelAt = now;
-      if (now - lastMove < (motion.matches ? 220 : 760) && lastMove) return;
+      // Treat a trackpad's decaying tails as one gesture, but allow the next
+      // deliberate stroke as soon as the reader is ready for another cut.
+      const instant = script.edition === 'multiverse';
+      if (instant && wheelTurn === dir && gap < 84) return;
+      wheelTurn = 0;
+      if (now - lastMove < (motion.matches ? 220 : instant ? 310 : 760) && lastMove) return;
       if (gap > 160 || Math.sign(wheelSum) !== dir) wheelSum = 0;
       wheelSum += e.deltaY * (e.deltaMode ? 32 : 1);
       if (Math.abs(wheelSum) >= 42) {
         wheelSum = 0;
+        wheelTurn = dir;
         go(current + dir, false);
       }
     }, { passive: false });

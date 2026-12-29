@@ -1,10 +1,16 @@
 # vibecoding-year-report
 
-**年度回声 · Agent Yearbook 6.0** 把你和 AI 搭档的一年，做成一本能翻、能玩、能离线收藏的中文年报。可在 Claude Code、Codex 里使用，也可以只用 Python 生成。
+**年度回声 · 瞬息版**　把你和 AI 搭档的一年，做成一本能翻、能玩、能离线收藏的中文年报。可以在 Claude Code、Codex 里使用，也可以只用 Python 生成。
+
+这是从 v6.0.0 分出的创意分支 `multiverse-voyage`，版本为 `6.1.0-voyage.1`。保留了原来的留白、阅读顺序和数据交互。每页只用一种画法，换页时整幅画一起换。
 
 [试读样例](#试读样例) · [安装技能](#安装技能) · [用自己的记录](#用自己的记录) · [换诗和改稿](#换诗和改稿) · [导出海报](#导出海报) · [版本记录](CHANGELOG.md)
 
-![年度回声桌面封面。花雨画风，杜甫《春夜喜雨》，标题「顺便一提」](docs/images/yearbook.webp)
+![《顺便一提》九幕试读。同一叶红帆走过剪纸、几何、字符画、油画、漫画、水彩与月下水墨，回到江上](docs/images/voyage.webp)
+
+**轻舟已过万重山。** 翻到第四幕，小舟的帆由几行字符撑起，连数字也成了方格。再翻一页，船已在暖色的山脊上，时间像用笔写在画布上。等月亮升起，「顺便」两个字也换成了行草。
+
+一首诗陪你读到最后。把下面命令里的 `--poem 早发白帝城` 换成 `--poem 相思`，再翻一次，看看那颗红豆去了哪儿。
 
 一次聊天里，有人用「顺便」起了个头。往下数，同一段对话里又来了六条消息。
 
@@ -12,16 +18,14 @@
 
 年报会找这样的细节。你说完「好」，下一句通常是什么？一件事隔了几天又被提起？有些习惯适合拿来开个玩笑，有些适合写进最后那封信。记录太少时，故事会短一点，只有一条消息时不作性格判断。
 
-![虚构样例的三张手机截图。字体和导出一起出现，顺便之后又有六条消息，终章揭晓年度字](docs/images/story.webp)
-
 ## 试读样例
 
 上面的图出自仓库自带的虚构样例。用 **Python 3.9+** 和系统时区数据即可生成。演示只读取刚生成的测试文件，无需模型、API Key 或本机聊天记录。
 
-在 macOS 或 Linux 终端中下载仓库。已下载的读者直接进入仓库根目录。
+在 macOS 或 Linux 终端中下载瞬息版。已有这个分支的读者直接进入仓库根目录。
 
 ```sh
-git clone https://github.com/Diomchen/vibecoding-year-report.git
+git clone --branch multiverse-voyage https://github.com/Diomchen/vibecoding-year-report.git
 cd vibecoding-year-report
 ```
 
@@ -33,7 +37,7 @@ Y=agent-yearbook/scripts/yearbook.py
 python3 tests/folio_fixtures.py editor "$DEMO/messages.jsonl"
 python3 "$Y" collect --only-extra --extra "$DEMO/messages.jsonl" \
   --year 2024 --tz Asia/Shanghai --out "$DEMO/brief.json"
-python3 "$Y" plan --brief "$DEMO/brief.json" --poem 春夜喜雨 \
+python3 "$Y" plan --brief "$DEMO/brief.json" --poem 早发白帝城 \
   --out "$DEMO/edit.json" --notes "$DEMO/notes.json"
 python3 "$Y" publish --brief "$DEMO/brief.json" --edit "$DEMO/edit.json" \
   --out "$DEMO/yearbook.html"
@@ -41,15 +45,20 @@ python3 "$Y" publish --brief "$DEMO/brief.json" --edit "$DEMO/edit.json" \
 
 用浏览器打开最后打印的 `yearbook.html` 路径。样例覆盖 17 天、60 条用户消息和 2 个工具，能翻到 9 幕。换个口味，可以把 `editor` 改为 `curious`、`director`、`nocturne`、`automation` 或 `tiny`，重新运行整段。样例年份固定为 2024。
 
-**试着把鼠标沿山脊挪一挪。** 光点会追上来，时段和消息数跟着变。移开就回到原来的读数，点一下可以选定。下面是同一份样例的录屏。
+**在《顺便一提》的第五幕，试着把鼠标沿山脊挪一挪。** 小舟会跟着光点走，时段和消息数一起变。移开就回到原来的读数，点一下可以选定。第八幕点「后面还有多少句」，就能知道那句「顺便」到底有多长。
 
-![鼠标沿一天的消息曲线移动，时段、读数和光点同步变化](docs/images/hours.webp)
+**想对照 v6.0.0 的排版**，在同一个终端中用原稿再印一份。这个分支的 `publish` 默认使用 `--edition multiverse`，两版共用一份摘要和短稿。
+
+```sh
+python3 "$Y" publish --brief "$DEMO/brief.json" --edit "$DEMO/edit.json" \
+  --edition classic --out "$DEMO/classic.html"
+```
 
 | 想做的事 | 怎么操作 |
 | --- | --- |
 | 翻到下一幕或回到上一幕 | 滚轮、上下方向键，手机上下滑动 |
 | 看这一页的另一面 | 点页面里的文字按钮，或用左右方向键翻面、切换读数 |
-| 换一首诗 | 封面点「换首诗」，左方向键回到上一首。题签、画面、配色和海报一起换 |
+| 换一首诗 | 封面点「换首诗」，点旁边的左箭头可撤销。题签、主角、画面和海报一起换 |
 | 读信 | 材料足够时，终章有「给你的信」。按 Esc 返回 |
 | 减少动画 | 在系统里开启「减少动态效果」，仍可翻页、切换读数和保存海报 |
 
@@ -156,7 +165,8 @@ python3 "$Y" plan --brief "$B" --world any \
   --notes "$OUT/notes.json" --out "$OUT/edit.json"
 ```
 
-- **挑画风**　江潮 `tide`、山岚 `ridge`、花雨 `bloom`，每种 50 首。默认按选材匹配画风，再从中抽诗。`--world any` 从全部 150 首里抽。
+- **选诗组**　江潮 `tide`、山岚 `ridge`、花雨 `bloom`，每组 50 首。默认按选材匹配诗组，再从中抽诗。`--world any` 从全部 150 首里抽。封面和终章沿用这一组的基调，内页依据所选故事安排画法。
+- **跟着诗读**　诗库配有 22 类意象。《早发白帝城》带来一叶小舟，《问刘十九》带来一只杯盏。短稿只需写人和事，出版时程序会为标题、数字、正文、纸色、插画和图表配好每一页的样式。
 - **指定或排除**　把 `--world any` 换成 `--poem 春江花月夜` 可固定题签。`--exclude 小池` 可重复传入。用 `python3 "$Y" inspire --count all --json` 查看诗库。阅读时临时换诗，重开 HTML 会恢复出版时的选择。
 - **写出这个人**　对照 `notes.json`，只改 `edit.json`。保留所选页的证据 `id`，数字交给程序。`portrait` 写一笔性格，`letter` 把两三件小事串起来。动机和因果留给自己复读。[看短稿示例](agent-yearbook/references/editing.md)。
 - **重新出版**　同一份摘要可以印出多版，给不同版本换个文件名。已有整套自绘场景时，参见[自由创作与旧稿兼容](agent-yearbook/references/custom.md)。
@@ -207,7 +217,20 @@ python3 -m pip install playwright
 python3 -m playwright install chromium
 python3 tests/folio_smoke.py --all-poems
 python3 tests/folio_pointer.py
+python3 tests/folio_voyage.py
 python3 tools/check_claude.py editor --out output/test-local --proof
+```
+
+</details>
+
+<details>
+<summary>用虚构样例重录 README 动图和无声短片</summary>
+
+沿用上面的浏览器测试环境，另装两项录制依赖。录制只截取离线样书，结果在 `output/preview/`。只要动图可在最后一行加 `--webp-only`。
+
+```sh
+python3 -m pip install pillow imageio-ffmpeg
+python3 tools/preview_voyage.py --width 1600
 ```
 
 </details>

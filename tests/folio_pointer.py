@@ -39,7 +39,7 @@ def main():
             page.evaluate("document.fonts.ready")
             page.wait_for_selector("#pool[data-ready]")
             page.keyboard.press("ArrowDown")
-            page.wait_for_function("document.querySelector('#pool').dataset.ready==='reply'")
+            page.wait_for_selector('#pool[data-ready="reply"]')
             page.wait_for_timeout(1270)
 
             def follow(x):
@@ -58,13 +58,14 @@ def main():
             page.keyboard.press("Home")
             page.wait_for_timeout(280)
             page.mouse.wheel(0, 128)
-            page.wait_for_function("Theatre.currentIndex()===1")
+            page.wait_for_selector('#pool[data-ready="reply"]')
+            proof.require(page.evaluate("Theatre.currentIndex()===1"), "滚轮未进入下一页")
             page.keyboard.press("Home")
 
             def card():
                 page.locator("#share").click()
                 page.wait_for_selector('#poster-image[src^="data:image/png"]')
-                page.wait_for_function("document.querySelector('#poster-image').complete")
+                page.locator("#poster-image").evaluate("img=>img.decode()")
                 png = proof.read_card(page)
                 page.locator("#share-close").click()
                 return png

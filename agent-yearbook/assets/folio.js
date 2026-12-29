@@ -104,6 +104,8 @@ const StoryVisuals = (() => {
 
   function mount(pool,motion,modal,D,glow) {
     const {scenes,theme,library,themes}=D.script;
+    const voyage=D.script.edition==='multiverse' ? Voyage : null;
+    let direction=0, flip=0, snap=false;
     let world=D.script.world;
     const elements = Array.from(document.querySelectorAll('#stage > .scene'));
     const state = scenes.map(sc=>({idx:sc.index||0, flipped:false, used:false}));
@@ -112,8 +114,13 @@ const StoryVisuals = (() => {
     // Static impressions are frequently read back for PNGs and comparisons. Set
     // the hint before p5 gets its context so reads do not change raster paths.
     if(motion.matches)pool.getContext('2d',{willReadFrequently:true});
-    const buf=document.createElement('canvas');
-    const paint=buf.getContext('2d',{alpha:false,willReadFrequently:motion.matches});
+    const context=c=>c.getContext('2d',{alpha:false,willReadFrequently:motion.matches});
+    let buf=document.createElement('canvas'),paint=context(buf);
+    let spare,prepared,preparation;
+    if(voyage){
+      // Decode the three embedded subsets before the first change of hand.
+      for(const face of ['Brush','Paint','Matrix'])document.fonts.load('36px '+face);
+    }
     let seed=seedOf(D);
     let p5view, ready=false, current=0, sc=scenes[0], el=elements[0], view=state[0];
     let w=0,h=0, geometry, last=0, t=0, age=0, touched=-10, flying=null, ripple=null;
@@ -205,17 +212,74 @@ const StoryVisuals = (() => {
       if(button.hasAttribute('aria-pressed'))button.setAttribute('aria-pressed',String(flipped));
     }
 
+    function measure(page,element) {
+      const copy=element.querySelector('.passage,.intro,.finale');
+      const center=copy.classList.contains('passage') && !['hours','months','rift'].includes(page.art);
+      const mobile=(w<=760||w/h<=.8) && !(w>h && h<=540);
+      const copyTop=copy.offsetTop;
+      let floor=copyTop+copy.offsetHeight;
+      if(!mobile && center)floor-=copy.offsetHeight*.5;
+      return {floor,copyTop};
+    }
+
+    function printPlate(ctx,i,space) {
+      return plate(ctx,w,h,scenes[i],theme,world,{...space,seed:seed+i*43,
+        effect:D.script.poem.effect,boat:voyage&&D.script.poem.traveller==='junk'});
+    }
+
+    // A single reusable sheet, in the current reading direction. Never keep
+    // a stack of retina-sized canvases. Live text and chart selections are
+    // checked again at the cut. The prepared sheet is never on the stage.
+    function prepare(){
+      clearTimeout(preparation);
+      const i=current+(direction||1);
+      if(!scenes[i])return;
+      preparation=setTimeout(()=>{
+        if(document.hidden || modal.open || !ready || i===current)return;
+        const leaf=elements[i];
+        if(!leaf.hidden || !leaf.inert)return;
+        // The visible paper, controls, fonts and accessibility tree stay put.
+        let space;
+        try{
+          leaf.classList.add('measuring');
+          space=measure(scenes[i],leaf);
+        }finally{
+          leaf.classList.remove('measuring');
+        }
+        if(!spare)spare=document.createElement('canvas');
+        if(spare.width!==buf.width)spare.width=buf.width;
+        if(spare.height!==buf.height)spare.height=buf.height;
+        const ctx=context(spare);
+        ctx.setTransform(spare.width/w,0,0,spare.height/h,0,0);
+        prepared=null;
+        const box=printPlate(ctx,i,space);
+        prepared={i,...space,box};
+      },138);
+    }
+
     function reprint() {
       if(!ready)return;
-      const copy=el.querySelector('.passage,.intro,.finale');
-      const center=copy.classList.contains('passage') && !['hours','months','rift'].includes(sc.art);
-      const mobile=(w<=760||w/h<=.8) && !(w>h && h<=540);
-      let floor=copy.offsetTop+copy.offsetHeight;
-      if(!mobile && center)floor-=copy.offsetHeight*.5;
-      // Reserve the entire text area for both faces of a mobile spread.
-      geometry=plate(paint,w,h,sc,theme,world,{floor,copyTop:copy.offsetTop,seed:seed+current*43,effect:D.script.poem.effect});
+      const space=measure(sc,el);
+      if(prepared && prepared.i===current && prepared.floor===space.floor && prepared.copyTop===space.copyTop){
+        [buf,spare]=[spare,buf];paint=context(buf);
+        geometry=prepared.box;
+        prepared=null;
+      }else geometry=printPlate(paint,current,space);
+      if(voyage)prepare();
       const lightFoot=['cover','hours','months','rift','lights','moon','voices'].includes(sc.art);
       document.body.dataset.foot=lightFoot?'light':'paper';
+      if(voyage){
+        const {poem}=D.script;
+        pool.dataset.medium=sc.medium;
+        pool.dataset.traveller=poem.traveller;
+        pool.dataset.poem=poem.id;
+        if(sc.art==='cover'){
+          const verse=el.querySelector('.poem');
+          verse.title=poem.couplet;
+          verse.setAttribute('aria-label',poem.name+'。'+poem.couplet+'画中有'+poem.subject+'。');
+          verseButton.title=verseIndex+1<history.length?'下一首':'换首诗，换个同行的意象';
+        }
+      }
     }
 
     const verseButton=document.querySelector('#verse-next'), verseBack=document.querySelector('#verse-back');
@@ -249,13 +313,14 @@ const StoryVisuals = (() => {
       Theatre.applyTheme(theme);
       document.documentElement.dataset.world=world;
       seed=seedOf(D);
+      snap=Boolean(voyage);prepared=null;
       const aside=el.querySelector('.poem');
       aside.querySelector('span').textContent=poem.excerpt;
       aside.querySelector('small').textContent=poem.author.split('·').at(-1).trim()+'《'+poem.name+'》';
       verseBack.hidden=verseIndex===0;
       verseButton.title=verseIndex+1<history.length?'下一首':'随机换首诗并重新着色';
       reprint();
-      if(!motion.matches) {
+      if(!motion.matches && !voyage) {
         cam.capture(pool,'match-cut',step,old,geometry);
         aside.animate([{opacity:0,translate:'0 -10px'},{opacity:1,translate:'0 0'}],
           {id:'turn',duration:670,easing:'ease-out'});
@@ -268,6 +333,7 @@ const StoryVisuals = (() => {
     verseBack.onclick=()=>changePoem(-1);
 
     function viewport(p,initial) {
+      prepared=null;
       w=max(1,innerWidth);h=max(1,innerHeight);
       const d=min(devicePixelRatio||1,2,max(1,Math.sqrt(3700000/(w*h))));
       if(initial) p.createCanvas(w,h,p.P2D,pool);
@@ -280,7 +346,7 @@ const StoryVisuals = (() => {
       reprint();
     }
     function redraw() {
-      if(ready && motion.matches)p5view.redraw();
+      if(ready && (motion.matches||voyage))p5view.redraw();
     }
     function restore() {
       if(preview===null)return;
@@ -404,13 +470,15 @@ const StoryVisuals = (() => {
         cover:'pull-out',coda:'pull-out',fleet:'dolly-pan',hours:'tilt-up',petals:'iris-frame'})[scenes[i].art]||'zoom-dive';
       current=i;sc=scenes[i];el=elements[i];view=state[i];
       const first=lead.pos;
+      direction=dir;flip=Number(view.flipped);
+      snap=Boolean(voyage);
       age=0;touched=-10;ripple=null;jump=null;drift=attraction=[.5,.5];
       rail.dataset.count=two(i+1);
       if(note && !note.hidden && sc.art==='coda')setNote(false,false);
       refreshStory();
       if(!ready)return mode;
       reprint();
-      if(dir && !motion.matches && prior){
+      if(dir && !motion.matches && prior && !voyage){
         cam.capture(pool,mode,dir,prior,geometry);
         flying=first[0]!=null?first:null;
       } else {cam.cancel();flying=null;}
@@ -492,7 +560,7 @@ const StoryVisuals = (() => {
             }
           }
         }
-        if(world!=='bloom'){
+        if(!voyage && world!=='bloom'){
           for(let j=0;j<(art==='coda'?count:effect==='flight'?10:effect==='rain'?0:5);j++){
             const k=j/6, wind=sin(.37*z+j*.83), d=geometry.crest;
             const u=(art==='coda'?.072+.105*k:.53+.036*j)+.012*sin(z*.24+j*.61);
@@ -658,7 +726,7 @@ const StoryVisuals = (() => {
         const nib=chart()?focusPoint():[px,py];
         if(over && (!chart() || !trail.length || trail.at(-1)[0]!==nib[0] || trail.at(-1)[1]!==nib[1]))trail.push([...nib,z]);
         while(trail.length&&trail[0][2]<z-.42)trail.shift();
-        const tip=chart()?focusPoint():nib;
+        const tip=nib;
         const tone=p.night?brass:p.accent;
         if(trail.length>1){
           for(let j=1;j<trail.length;j++){
@@ -715,10 +783,19 @@ const StoryVisuals = (() => {
       drift=drift.map((v,i)=>lerp(v,attraction[i],1-Math.exp(-dt*12.2)));
       pull=still?0:lerp(pull,over?1:0,1-Math.exp(-dt*7.5));
       const g=p.drawingContext;
+      const focus=focusPoint();
       g.save();g.drawImage(buf,0,0,w,h);breathe(g);
-      if(!still)cam.render(g,w,h);
+      if(voyage){
+        flip=still?Number(view.flipped):lerp(flip,Number(view.flipped),1-Math.exp(-dt*6.5));
+        const [u,v,size]=voyage.draw(g,w,h,sc,geometry,D.script.poem,{
+          t:still?0:t,age,dir:direction,dx:pull*(drift[0]-.5)*2,dy:pull*(drift[1]-.5)*2,
+          idx:view.idx,flip,focus,still
+        });
+        const position=[u,v,size].map(Math.round).join(',');
+        if(pool.dataset.position!==position)pool.dataset.position=position;
+      }else if(!still)cam.render(g,w,h);
       g.restore();
-      const pt=focusPoint().slice(0,2);
+      const pt=focus.slice(0,2);
       if(pull>.02 && !cam.active && !still) {
         const free=!chart() && !['cover','coda'].includes(sc.art);
         if(free){
@@ -735,7 +812,8 @@ const StoryVisuals = (() => {
         pt[0]=lerp(flying[0],pt[0],k);pt[1]=lerp(flying[1],pt[1],k)-h*.105*sin(k*PI);
         if(k===1)flying=null;
       }
-      lead.step([...pt,cam.active?17:10],dt,still,(l,st)=>{
+      // Do not drag the last plate's halo through the new page's text.
+      lead.step([...pt,cam.active?17:10],snap?0:dt,still||snap,(l,st)=>{
         const color=geometry.p.accent;
         const size=atText?(sc.art==='cover'?min(w,h)*.0082:min(w,h)*.008):min(w,h)*.0068;
         if(st.trail.length>1 && st.speed>14){
@@ -752,7 +830,8 @@ const StoryVisuals = (() => {
           if(st.speed>35)sail(l,st.x,st.y,1.85*size,st.angle,cream);
         }
       });
-      pool.dataset.ready=sc.id;
+      snap=false;
+      if(pool.dataset.ready!==sc.id)pool.dataset.ready=sc.id;
     }
     function pointer(x,y,tap) {
       if(!ready||!geometry||modal.open)return;
@@ -840,7 +919,9 @@ const StoryVisuals = (() => {
       g.fillText(s,x,y,limit);
     };
     g.save();g.fillStyle=theme.paper;g.fillRect(0,0,W,H);
-    plate(g,W,H,D.script.scenes[0],theme,world,{portrait:true,poster:true,seed:seedOf(D),effect:poem.effect});
+    const cover=D.script.scenes[0];
+    const box=plate(g,W,H,cover,theme,world,{portrait:true,poster:true,seed:seedOf(D),effect:poem.effect,boat:poem.traveller==='junk'});
+    if(D.script.edition==='multiverse')Voyage.poster(g,W,H,cover,box,poem);
     text(String(D.year),82,122,60,latin);
     g.strokeStyle=color;g.lineWidth=.75;g.strokeText(String(D.year),82,122);
     line(g,247,99,314,99,theme.accent,2);

@@ -13,6 +13,7 @@ files = [
     skill / "agents/openai.yaml",
     skill / "scripts/yearbook.py",
     skill / "scripts/folio.py",
+    skill / "scripts/voyage.py",
     skill / "scripts/voice.py",
     skill / "scripts/proof.py",
     skill / "references/editing.md",
@@ -40,6 +41,9 @@ for pattern in (
     "theatre.js",
     "printmaking.js",
     "folio.js",
+    "media.js",
+    "voyage.js",
+    "voyage.css",
     "folio.css",
     "mineral.js",
     "report.html",
@@ -57,7 +61,7 @@ for pattern in (
     if not assets:
         raise FileNotFoundError(pattern)
     files.extend(assets)
-version = re.search(r'^VERSION = "([0-9.]+)"', (skill / "scripts/yearbook.py").read_text(), re.M)[1]
+version = re.search(r'^VERSION = "([0-9.]+(?:-[a-z0-9.]+)?)"', (skill / "scripts/yearbook.py").read_text(), re.M)[1]
 if f'version: "{version}"' not in (skill / "SKILL.md").read_text():
     raise ValueError("Version mismatch with SKILL.md")
 with ZipFile(out, "w", compression=ZIP_DEFLATED) as z:

@@ -47,7 +47,7 @@ const Printmaking = (() => {
     g.save();
     g.fillStyle = g.createPattern(t, 'repeat'); g.fillRect(0, 0, w, h); g.restore();
   }
-  function palette(world, theme, night) {
+  function palette(world, theme, night, medium='classic') {
     const main = theme.main, ink = theme.ink;
     const pigment = {
       tide: ['#092a40','#054a62','#107083','#43a7a2','#a4d5bf','#e85528'],
@@ -55,8 +55,9 @@ const Printmaking = (() => {
       bloom: ['#42162d','#792539','#b74a4b','#db8267','#f8c594','#ed813b'],
     }[world];
     const [deep, shadow, base, bright, pale, sun] = pigment;
-    return { deep, shadow, base, bright, pale, sun, main, ink, paper: theme.paper,
-      accent: night ? theme.nightAccent : theme.accent, night };
+    const colors={deep,shadow,base,bright,pale,sun,main,ink,paper:theme.paper,
+      accent:night?theme.nightAccent:theme.accent,night};
+    return medium==='classic'?colors:Impressions.palette(medium,colors);
   }
   // Interpolated ridgelines with offset lithographic impressions. The irregular edge
   // is shared between the pigment fill, narrow white keyline, and the engraved strokes.
@@ -71,7 +72,15 @@ const Printmaking = (() => {
   }
   function layer(g, w, h, points, colors, rng, options = {}) {
     const { rough = .003, lines = 14, span = .23, gild = false, density = .65, opacity = 1 } = options;
-    const seed = rng() * 99, y = spline(points, seed, rough), pieces = max(128, Math.round(w/3));
+    const seed = rng() * 99, curve = spline(points, seed, rough), pieces = max(128, Math.round(w/3));
+    // Leave just enough calm water for a hull. All of the original contour
+    // lines follow this small inlet, so the near bank and the keel meet.
+    const {inlet}=options;
+    const y = !inlet ? curve : t=>{
+      const f=(t-inlet.mid)/inlet.width;
+      const k=clamp((1-abs(f))*1.61);
+      return lerp(curve(t),inlet.level-.004*f+.0016*sin(9*f),k*k*(3-2*k));
+    };
     const top = min(...points);
     function trace(v, k, restless = 0) {
       const drift = .047 * sin(v*4 + seed) * v;
@@ -204,8 +213,11 @@ const Printmaking = (() => {
       {rough,lines:12,density:.55,opacity:.82});
     layer(g,w,h,profile(mid), [p.bright,mix(p.base,p.bright,.66),p.pale],rng,
       {rough:rough*.75,lines:19,span:.26,density:.86});
+    const inlet=box.boat && !end ? (mobile
+      ? {mid:.443,width:.256,level:poster?.763:.808}
+      : {mid:.617,width:.145,level:ridge?.686:.643}) : null;
     const shape=layer(g,w,h,profile(front), [p.shadow,p.base,p.bright,p.pale],rng,
-      {rough:rough*.54,lines:30,span:.38,gild:true,density:1.14});
+      {rough:rough*.54,lines:30,span:.38,gild:true,density:1.14,inlet});
     layer(g,w,h,profile(crest), [p.base,p.shadow,p.deep],rng,
       {rough:rough*.85,lines:34,span:.40,gild:true,density:1.05});
     const near = end ? [.91,.98,1.03,1.08,1.1,1.1,1.02,.98,.95] :
@@ -220,7 +232,7 @@ const Printmaking = (() => {
         disc(g,w*u,h*s,r,rgba(i%3?gold:p.base,.22+rng()*.56));
       }
     }
-    return {x:w*cx,y:h*sy,r:radius,crest:shape,water:nearY,poster};
+    return {x:w*cx,y:h*sy,r:radius,crest:shape,water:nearY,poster,inlet};
   }
 
   function curl(g,box,p,rng,scene) {
@@ -284,7 +296,7 @@ const Printmaking = (() => {
 
   // A fan printed from one curved copper plate. Shape, ribs and veins are drawn
   // from the same two Bezier edges so the fine lines never spill out of a leaf.
-  function blade(g,x,y,angle,L,width,p,rng,hot=false,shard=false) {
+  function blade(g,x,y,angle,L,width,p,rng,hot=false,shard=false,medium) {
     g.save(); g.translate(x,y); g.rotate(angle); g.scale(L,L);
     const a=width;
     const silhouette=new Path2D();
@@ -298,6 +310,14 @@ const Printmaking = (() => {
       silhouette.bezierCurveTo(.97,a*.88,.47,a,0,0);
     }
     silhouette.closePath();
+    if(medium==='wash'){
+      Impressions.wash(g,silhouette,p,L,a,rng,hot);
+      g.restore();return;
+    }
+    if(medium==='paper'){
+      Impressions.cut(g,silhouette,p,L,a,shard);
+      g.restore();return;
+    }
     const colors=hot ? ['#9f281d',p.sun,'#faae62','#ffdda0']:[p.deep,p.shadow,p.bright,p.pale];
     g.fillStyle=gradient(g,0,.05,1,-.10,[[0,colors[0]],[.29,colors[1]],[.74,colors[2]],[1,colors[3]]]);
     g.fill(silhouette); g.save(); g.clip(silhouette);
@@ -342,6 +362,9 @@ const Printmaking = (() => {
         }
       }
       path.closePath();
+      if(scene.medium==='geometry'){
+        Impressions.interlock(g,path,p,x,y,r,k);return;
+      }
       g.fillStyle=gradient(g,x-r*.8,y-r,x+r*.82,y+r,
         (k?[p.pale,p.bright,p.shadow,p.main]:[p.main,p.deep,p.bright,p.pale]).map((c,i)=>[i/3,c]));
       g.fill(path);g.strokeStyle=milk;g.lineWidth=1;g.stroke(path);
@@ -359,11 +382,12 @@ const Printmaking = (() => {
       }
       g.restore();
     }
-    spot(g,x,y,r*1.44,r*1.3,p.bright,.23);
+    if(scene.medium!=='geometry')spot(g,x,y,r*1.44,r*1.3,p.bright,.23);
     ring(g,x,y,r*1.215,rgba(gold,.7),.95,.49,PI*1.64);
     ring(g,x,y,r*1.27,rgba(p.main,.46),.63,3.7,6.8);
     strip(0,0,1);strip(1,0,1);strip(0,.66,1);
-    sun(g,x,y,r*.118,p,rng);
+    if(scene.medium==='geometry')disc(g,x,y,r*.118,p.sun);
+    else sun(g,x,y,r*.118,p,rng);
     return {x,y,r,orbit};
   }
 
@@ -390,7 +414,7 @@ const Printmaking = (() => {
       const s = pow(vals[i]/peak,.36);
       const a=angle(i), length=r*(.57+.84*s);
       const wid = min(.36,1.4/max(4,count));
-      blade(g,ox,oy,a,length,wid,p,rng,false,count>2);
+      blade(g,ox,oy,a,length,wid,p,rng,false,count>2,scene.medium);
       const tx=ox+cos(a)*length, ty=oy+sin(a)*length;
       const px=ox+cos(a)*(length+.1*r),py=oy+sin(a)*(length+.1*r);
       line(g,tx,ty,px,py,rgba(p.main,.7),.78);
@@ -409,6 +433,8 @@ const Printmaking = (() => {
   function book(g,box,p,rng,scene) {
     const {x,y,r}=box, n=min(scene.values[0],42);
     g.save(); g.translate(x,y);
+    const typed=scene.medium==='ascii';
+    if(typed){g.translate(0,-.284*r);g.scale(1,.79);}
     const step = .61*PI/max(n-1,1);
     const marks=[];
     ring(g,0,.6*r,1.46*r,rgba(gold,.65),1,-.9*PI,-.035*PI);
@@ -422,7 +448,8 @@ const Printmaking = (() => {
       g.fillStyle=gradient(g,0,0,r*1.22,-.2*r,[[0,hot?p.accent:p.deep],[.58,hot?p.sun:mix(p.shadow,p.bright,i/n)],[1,hot?'#ffe09c':p.pale]]);
       g.fill(path);g.strokeStyle=rgba(milk,.95);g.lineWidth=1;g.stroke(path);
       g.restore();
-      marks.push([x+r*1.46*cos(a),y+.6*r+r*1.46*sin(a)]);
+      const v=.6*r+r*1.46*sin(a);
+      marks.push([x+r*1.46*cos(a),y+(typed?.79*v-.284*r:v)]);
     }
     g.restore();
     return {x,y,r,marks};
@@ -446,7 +473,7 @@ const Printmaking = (() => {
       for(let i=0;i<10;i++){
         const k = i/9, angle = a+(k-.5)*3.47;
         const len = (.54+rng()*.52)*r;
-        blade(g,x,y,angle,len,.195+rng()*.145,p,rng, i===3 && idx===0);
+        blade(g,x,y,angle,len,.195+rng()*.145,p,rng, i===3 && idx===0,false,scene.medium);
         marks.push([x+len*cos(angle),y+len*sin(angle)]);
       }
       for(let j=0;j<50;j++){
@@ -472,7 +499,11 @@ const Printmaking = (() => {
     const amp=short?.49*h:max(.037*h,min(h*(mobile?.276:.245),room-r*1.16));
     const marks = vals.map((n,i)=>[w*lerp(a,b,i/max(1,nx-1)),low-amp*n/peak]);
     const u0=marks[scene.index];
-    sun(g,u0[0],u0[1],r,p,rng);
+    if(scene.medium==='oil') {
+      const wash=gradient(g,u0[0],u0[1]-r,u0[0],u0[1]+r,[[0,'#fce7b9'],[1,'#efad66']]);
+      disc(g,u0[0],u0[1],r,wash);
+      ring(g,u0[0],u0[1],r*1.09,rgba(gold,.61),.69,-3.54,.19);
+    }else sun(g,u0[0],u0[1],r,p,rng);
     // The samples are on equally spaced hour or month boundaries. Shift the whole engraving,
     // so that the middle impression lands on the actual samples.
     g.save();
@@ -491,6 +522,7 @@ const Printmaking = (() => {
     layer(g,width,h,points.map((n,i)=>lerp(n,.976,.68)+.017*sin(i*.9)),[p.shadow,p.deep],rng,
       {rough:.002,lines:12,density:.62});
     g.restore();
+    if(scene.medium)Impressions.finish(g,w,h,p,scene,box,rng);
     const cadence=scene.art==='months' ? max(1,Math.ceil(43/pad)) : (mobile||short?6:3);
     g.font = (mobile?'12':'14')+'px ui-monospace, Menlo, monospace';
     g.textAlign='center';
@@ -516,7 +548,8 @@ const Printmaking = (() => {
     const y0=short?baseline:clamp(clear+radius*1.16,baseline,h*(mobile?.83:.79));
     const r=short?radius:min(radius,max(.037*h,(y0-clear)/1.16));
     const dip=(y0-baseline)/h;
-    sun(g,x0,y0,r,p,rng);
+    if(scene.medium==='geometry')disc(g,x0,y0,r,p.sun);
+    else sun(g,x0,y0,r,p,rng);
     const segs = [
       [.27,.34,.49,.45,.56,.68,.76,.71,.54,.61,.41,.22,.31],
       [.36,.50,.53,.64,.67,.74,.85,.78,.74,.57,.61,.42,.31],
@@ -535,7 +568,8 @@ const Printmaking = (() => {
         const bank=max(val,.34+max(0,.54-abs(e-.5))*0.61);
         return bank+dip*pow(sin(PI*e),4)*min(.92,(1-bank)*4.6);
       });
-      layer(g,w,h,points,[tones[i],tones[i+1]],rng,{rough:.019,density:.98,lines:19,gild:i===2});
+      if(scene.medium==='geometry')Impressions.valley(g,w,h,points,p,i);
+      else layer(g,w,h,points,[tones[i],tones[i+1]],rng,{rough:.019,density:.98,lines:19,gild:i===2});
     });
     g.restore();
     const n = min(180,max(24,scene.values[1])), marks=[];
@@ -559,6 +593,7 @@ const Printmaking = (() => {
       const xx=cos(a)*rad,yy=sin(a)*rad*.645;
       return [cx+.824*xx+.566*yy, cy-.566*xx+.824*yy];
     };
+    if(scene.medium==='comic')return Impressions.planets(g,w,h,p,rng,box,centres,orbit,counts);
     const points=[];
     spot(g,x,y,r*1.46,r*1.38,'#287d8f',.35);
     for(let i=0;i<2;i++){
@@ -589,6 +624,7 @@ const Printmaking = (() => {
   }
 
   function nocturne(g,w,h,p,rng,scene,box) {
+    if(scene.medium==='ink')return Impressions.moonwash(g,w,h,p,rng,box,scene);
     const {x,y,r,mobile} = box, moon=scene.art==='moon';
     const lineY = y+.37*r;
     if(moon){
@@ -637,7 +673,7 @@ const Printmaking = (() => {
 
   function plate(g,w,h,scene,theme,world,options={}) {
     const {art}=scene;
-    const night=scene.mood==='night', p=palette(world,theme,night);
+    const night=scene.mood==='night', p=palette(world,theme,night,scene.medium || 'classic');
     const mobile = options.portrait ?? ((w<=760 || w/h<=.8) && !(w>h && h<=540));
     const short = h<=540 && w>h;
     const floor = options.floor || 0;
@@ -648,11 +684,11 @@ const Printmaking = (() => {
     const x = mobile ? w*.5 : w*(left?.296:.726);
     const y = mobile ? (top+bottom)*.5 : h*(art==='voices'?.485:night?.44:.5);
     const r = mobile ? max(24,min(w*(art==='fleet'||art==='voices'?.31:.35),(bottom-top)*.395)) : min(w*.195, h*(short?.294:.328));
-    const box={mobile,short,end,poster,x,y,r,floor,effect:options.effect};
+    const box={mobile,short,end,poster,x,y,r,floor,effect:options.effect,boat:options.boat};
     const seed=options.seed || 187;
     const rng=random(seed);
     g.save(); Mineral.smoothCtx(g);
-    sky(g,w,h,p,rng);
+    if(!scene.medium || !Impressions.ground(g,w,h,p,scene.medium,rng))sky(g,w,h,p,rng);
     // Keep an exact strip of the unprinted sky. A flat overlay would leave a seam.
     let skyMargin;
     if(short && ['hours','months','rift'].includes(art)){
@@ -681,6 +717,9 @@ const Printmaking = (() => {
     else if(art==='voices') meta=voices(g,w,h,p,rng,scene,box);
     else if(night) meta=nocturne(g,w,h,p,rng,scene,box);
     else throw new Error('Unknown plate '+art);
+    if(scene.medium && art!=='hours' && art!=='months'){
+      Impressions.finish(g,w,h,p,scene,{...box,...meta},rng);
+    }
     if(skyMargin){
       g.save();g.resetTransform();g.drawImage(skyMargin,0,0);g.restore();
     }
@@ -691,7 +730,8 @@ const Printmaking = (() => {
       ]);
       g.fillRect(0,h*bottom,w,h*(1-bottom)+1);
     }
-    grain(g,w,h,rng,night?16:15);
+    const grainAmount={geometry:3,ascii:3,paper:19,comic:8,oil:22,ink:14,wash:18,wood:23};
+    grain(g,w,h,rng,grainAmount[scene.medium] || (night?16:15));
     g.restore();
     return {...box,...meta,p};
   }

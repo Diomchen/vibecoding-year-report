@@ -20,7 +20,7 @@ import poems
 from sources import Reader
 from threads import episodes, work_notes
 
-VERSION = "6.0.0"
+VERSION = "6.1.0-voyage.1"
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
 SCENES = (
     "cover",
@@ -1346,6 +1346,8 @@ def bind_theatre(payload, scenes_html, scenes_css, scenes_js):
     template = re.sub(r"@@([\w.-]+\.(?:css|js|txt))@@", embed, template)
     template = re.sub(r"@@(press/[\w.-]+\.(?:webp|woff2))@@", embed, template)
     p5_src = (ASSETS / "p5.min.js").read_text(encoding="utf-8").replace("</script", "<\\/script")
+    if clean_script.get("edition") == "multiverse":
+        scenes_css = re.sub(r"@@(press/(?:brush|paint|matrix)\.woff2)@@", embed, scenes_css)
     slots = {
         "TITLE": escape(f"{clean_script['coverTitle']} · {payload['year']} 年度回声"),
         "THEME_COLOR": clean_script["theme"]["paper"],
@@ -1381,14 +1383,18 @@ def main():
     collect.add_argument("--out", type=Path, required=True)
     plan = sub.add_parser("plan", help="从汇总数据选材，写入可编辑短稿与可选的精简事实表")
     plan.add_argument("--brief", required=True, type=Path)
-    plan.add_argument("--world", choices=(*folio.WORLDS, "any"), help="选择一种构图，any 表示在全部诗目中随机抽取并匹配构图")
-    plan.add_argument("--poem", help="指定题名或 id，缺省按所选画风随机抽诗并写入短稿")
+    plan.add_argument("--world", choices=(*folio.WORLDS, "any"), help="选江潮、山岚或花雨诗组，any 从全部诗目中抽取")
+    plan.add_argument("--poem", help="指定题名或 id，缺省按所选诗组随机抽诗并写入短稿")
     plan.add_argument("--exclude", action="append", default=[], help="首选诗排除此题名或 id，可重复指定")
     plan.add_argument("--out", required=True, type=Path, help="edit.json")
     plan.add_argument("--notes", type=Path, help="notes.json")
     pub = sub.add_parser("publish", help="用本地画面和经过校验的短稿生成离线年报")
     pub.add_argument("--brief", required=True, type=Path)
     pub.add_argument("--edit", type=Path, help="edit.json，省略时生成自动选材样稿")
+    pub.add_argument(
+        "--edition", choices=("multiverse", "classic"), default="multiverse",
+        help="默认让同一诗中意象随翻页改变画法。classic 保留 v6.0 原版版画。",
+    )
     pub.add_argument("--out", required=True, type=Path)
     roll = sub.add_parser("inspire", help="Draw uplifting classical Chinese poetry for an aesthetic seed")
     roll.add_argument("--count", default="1", help="正整数或 all，按剩余诗目去重抽取")
@@ -1448,7 +1454,7 @@ def main():
                 edit = json.loads(args.edit.read_bytes()) if args.edit else None
                 if args.edit and not edit:
                     raise ValueError("edit.json 不能为空")
-                save(args.out, folio.publish(b, edit, bind_theatre))
+                save(args.out, folio.publish(b, edit, bind_theatre, edition=args.edition))
             print(args.out.resolve())
         except (ValueError, TypeError, KeyError, IndexError, AttributeError, OSError, OverflowError) as exc:
             parser.error("请检查摘要或短稿：" + str(exc))
